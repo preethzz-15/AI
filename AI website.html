@@ -1,0 +1,512 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartMind AI Assistant</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0b1020;
+    color: white;
+    height: 100vh;
+    display: flex;
+}
+
+.sidebar {
+    width: 250px;
+    background: #121a30;
+    padding: 20px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #a78bfa;
+    margin-bottom: 30px;
+}
+
+.sidebar button {
+    width: 100%;
+    padding: 13px;
+    margin: 6px 0;
+    border: none;
+    border-radius: 8px;
+    background: #202b48;
+    color: white;
+    cursor: pointer;
+    text-align: left;
+}
+
+.sidebar button:hover {
+    background: #7255dc;
+}
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.header {
+    text-align: center;
+    padding: 15px;
+    font-size: 22px;
+    border-bottom: 1px solid #293451;
+}
+
+.welcome {
+    text-align: center;
+    margin: auto;
+}
+
+.welcome h1 {
+    font-size: 42px;
+    margin-bottom: 15px;
+    color: #a78bfa;
+}
+
+.welcome p {
+    color: #aab5ce;
+    margin-bottom: 25px;
+}
+
+.cards {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: #192541;
+    padding: 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    width: 170px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    background: #493b91;
+    transform: translateY(-5px);
+}
+
+.chatbox {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: none;
+}
+
+.message {
+    padding: 14px;
+    margin: 12px 0;
+    border-radius: 12px;
+    max-width: 80%;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.user {
+    background: #5745a8;
+    margin-left: auto;
+}
+
+.bot {
+    background: #1d2943;
+    margin-right: auto;
+}
+
+.input-area {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    background: #151f37;
+    border-radius: 12px;
+}
+
+.input-area input {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    outline: none;
+    background: #26334f;
+    color: white;
+    border-radius: 8px;
+}
+
+.input-area button {
+    padding: 12px 17px;
+    border: none;
+    border-radius: 8px;
+    background: #805ce5;
+    color: white;
+    cursor: pointer;
+}
+
+.input-area button:hover {
+    background: #a78bfa;
+}
+
+#pdfInput {
+    display: none;
+}
+
+.tools {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.tools button, .tools label {
+    background: #202b48;
+    color: white;
+    padding: 9px;
+    border-radius: 7px;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+@media(max-width:700px) {
+    .sidebar {
+        width: 150px;
+        padding: 10px;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    .main {
+        padding: 10px;
+    }
+
+    .welcome h1 {
+        font-size: 28px;
+    }
+
+    .card {
+        width: 130px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">✦ SmartMind AI</div>
+
+    <button onclick="newChat()">＋ New Chat</button>
+
+    <button onclick="setMode('chat')">💬 AI Chat</button>
+
+    <button onclick="setMode('explain')">📖 Explain Simply</button>
+
+    <button onclick="setMode('quiz')">📝 Quiz Generator</button>
+
+    <button onclick="setMode('code')">💻 Code Assistant</button>
+
+    <button onclick="setMode('summarize')">📄 PDF Summary</button>
+
+    <h3 style="margin-top:30px">Chat History</h3>
+
+    <div id="history"></div>
+
+</div>
+
+<div class="main">
+
+    <div class="header">
+        SmartMind AI – Your Personal Assistant
+    </div>
+
+    <div class="welcome" id="welcome">
+
+        <h1>Think Bigger. Ask Anything.</h1>
+
+        <p>Your intelligent AI companion is ready to help you.</p>
+
+        <div class="cards">
+
+            <div class="card"
+            onclick="quickAsk('Explain Artificial Intelligence simply','explain')">
+                📚<br><br>
+                Learn Something
+            </div>
+
+            <div class="card"
+            onclick="quickAsk('Create a computer science quiz','quiz')">
+                📝<br><br>
+                Generate Quiz
+            </div>
+
+            <div class="card"
+            onclick="quickAsk('Help me with programming','code')">
+                💻<br><br>
+                Coding Help
+            </div>
+
+            <div class="card"
+            onclick="document.getElementById('pdfInput').click()">
+                📄<br><br>
+                Upload PDF
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="chatbox" id="chatbox"></div>
+
+    <div class="tools">
+
+        <label for="pdfInput">📎 Upload PDF</label>
+
+        <input type="file" id="pdfInput"
+        accept=".pdf,application/pdf">
+
+        <button onclick="startVoice()">🎤 Voice</button>
+
+        <button onclick="speakAnswer()">🔊 Speak</button>
+
+        <button onclick="clearChat()">🗑 Clear</button>
+
+    </div>
+
+    <div class="input-area">
+
+        <input type="text" id="question"
+        placeholder="Ask anything...">
+
+        <button onclick="sendMessage()">Send ➤</button>
+
+    </div>
+
+</div>
+
+<script>
+
+let mode = "chat";
+let pdfFile = null;
+let lastAnswer = "";
+
+function setMode(selectedMode) {
+
+    mode = selectedMode;
+
+    const names = {
+        chat: "AI Chat",
+        explain: "Explain Simply",
+        quiz: "Quiz Generator",
+        code: "Code Assistant",
+        summarize: "PDF Summary"
+    };
+
+    document.getElementById("question").placeholder =
+        "Ask " + names[mode] + "...";
+}
+
+function showChat() {
+
+    document.getElementById("welcome").style.display = "none";
+
+    document.getElementById("chatbox").style.display = "block";
+}
+
+function addMessage(message, type) {
+
+    showChat();
+
+    const box = document.getElementById("chatbox");
+
+    const div = document.createElement("div");
+
+    div.className = "message " + type;
+
+    div.textContent = message;
+
+    box.appendChild(div);
+
+    box.scrollTop = box.scrollHeight;
+
+    return div;
+}
+
+async function sendMessage() {
+
+    const input = document.getElementById("question");
+
+    const question = input.value.trim();
+
+    if (!question && !pdfFile) return;
+
+    if (!question && pdfFile) {
+        input.value = "Summarize this PDF";
+    }
+
+    const finalQuestion = input.value.trim();
+
+    addMessage(finalQuestion, "user");
+
+    input.value = "";
+
+    const loading = addMessage("AI is thinking...", "bot");
+
+    try {
+
+        const formData = new FormData();
+
+        formData.append("question", finalQuestion);
+        formData.append("mode", mode);
+
+        if (pdfFile) {
+            formData.append("pdf", pdfFile);
+        }
+
+        const response = await fetch("http://localhost:3000/ask", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "AI request failed");
+        }
+
+        loading.textContent = data.answer;
+
+        lastAnswer = data.answer;
+
+        addHistory(finalQuestion);
+
+    } catch(error) {
+
+        loading.textContent =
+            "Unable to connect to AI. Please check the server and API key.";
+
+        console.error(error);
+
+    }
+
+}
+
+function quickAsk(question, selectedMode) {
+
+    setMode(selectedMode);
+
+    document.getElementById("question").value = question;
+
+    sendMessage();
+
+}
+
+function newChat() {
+
+    document.getElementById("chatbox").innerHTML = "";
+
+    document.getElementById("chatbox").style.display = "none";
+
+    document.getElementById("welcome").style.display = "block";
+
+}
+
+function clearChat() {
+
+    newChat();
+
+}
+
+function addHistory(question) {
+
+    const history = document.getElementById("history");
+
+    const item = document.createElement("button");
+
+    item.textContent = question.substring(0, 25);
+
+    item.onclick = function() {
+        document.getElementById("question").value = question;
+    };
+
+    history.prepend(item);
+
+}
+
+document.getElementById("pdfInput").addEventListener("change", function(e) {
+
+    pdfFile = e.target.files[0];
+
+    if (pdfFile) {
+
+        addMessage("PDF selected: " + pdfFile.name, "bot");
+
+    }
+
+});
+
+function startVoice() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Voice recognition is not supported in this browser.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+
+    recognition.onresult = function(event) {
+
+        document.getElementById("question").value =
+            event.results[0][0].transcript;
+
+    };
+
+    recognition.start();
+
+}
+
+function speakAnswer() {
+
+    if (!lastAnswer) {
+        alert("No AI answer available yet.");
+        return;
+    }
+
+    const speech = new SpeechSynthesisUtterance(lastAnswer);
+
+    speech.lang = "en-IN";
+
+    window.speechSynthesis.speak(speech);
+
+}
+
+document.getElementById("question").addEventListener("keydown", function(e) {
+
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
